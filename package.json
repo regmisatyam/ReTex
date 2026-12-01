@@ -69,6 +69,7 @@
   "sideEffects": false,
   "scripts": {
     "build": "tsup",
+    "build:site": "node scripts/build-site.mjs",
     "playground": "npm run build && node examples/serve.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

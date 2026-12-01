@@ -6,6 +6,8 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6.svg)](https://www.typescriptlang.org/)
 [![Runtime deps](https://img.shields.io/badge/runtime%20deps-0-success.svg)](#zero-dependencies)
 
+**▶ Try it in your browser: [regmisatyam.github.io/ReTex](https://regmisatyam.github.io/ReTex/)** — paste an AI answer, pick a paper style, print to PDF. Everything runs locally in the browser.
+
 ReTeX (a.k.a. **ResumeTeX**) gives you the clean, declarative authoring feel of
 LaTeX without the toolchain. You write a small, readable markup language; ReTeX
 tokenizes, parses, validates, and renders it to **HTML**, **React**, **JSON**, or
@@ -77,7 +79,7 @@ Models rarely state a document's structure, so it is inferred:
 - **Cleanup.** "Sure! Here's your paper:", "Let me know if…", `【4†source】`, and emoji in
   headings are removed, and every removal is reported. `--keep-chatter` turns this off.
 
-Try it live with `npm run playground`, and see **[the full guide](docs/MARKDOWN.md)**.
+Try it live at [regmisatyam.github.io/ReTex](https://regmisatyam.github.io/ReTex/) (or locally with `npm run playground`), and see **[the full guide](docs/MARKDOWN.md)**.
 
 ---
 
