@@ -8,98 +8,96 @@
 <style>
 :root {
   color-scheme: light;
-  font: 14px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  color: #1c2230;
-  --bar: #2a2f3a;
-  --editor: #1b2030;
-  --desk: #e4e7ef;
-  --paper: #fff;
-  --mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, monospace;
-  --accent: #6d5bd0;
+  font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  color: #1f2328;
+  --line: #d8dbe0;
+  --line-soft: #e8eaed;
+  --chrome: #f7f7f8;
+  --muted: #5f6670;
+  --desk: #e9ebee;
+  --editor-bg: #ffffff;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --focus: #0b62d6;
   --editor-w: 1fr;
 }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--bar); }
-button, select { font: inherit; color: inherit; cursor: pointer; }
-:where(button, select):focus-visible { outline: 2px solid #c4b6ff; outline-offset: 2px; }
+body { margin: 0; background: var(--chrome); }
+button, select { font: inherit; color: inherit; }
+:where(button, select, a, [tabindex]):focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
 [hidden] { display: none !important; }
 .app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; }
-.topbar, .statusbar { display: flex; align-items: center; background: var(--bar); color: #e6e8f0; }
-.topbar { gap: 10px; min-height: 48px; padding: 6px 12px; flex-wrap: wrap; }
-.brand, .mode, .tools, .settings, .setting { display: flex; align-items: center; }
-.brand { gap: 9px; margin-right: 4px; }
-.mark { width: 26px; height: 26px; flex: none; }
-.brand h1 { display: flex; align-items: baseline; gap: 8px; margin: 0; font: 600 17px/1 Georgia, "Iowan Old Style", serif; letter-spacing: -.4px; }
-.brand small { font: 550 11px/1 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: .04em; text-transform: uppercase; color: #9aa3b8; }
-.mode { padding: 2px; border-radius: 8px; background: #00000038; }
-.mode button, .tools button { border: 0; background: transparent; }
-.mode button { border-radius: 6px; padding: 5px 11px; color: #c5cad6; font-size: 12px; font-weight: 650; }
-.mode .is-on { background: #fff; color: #242833; }
-.sep { width: 1px; height: 20px; background: #ffffff24; flex: none; }
-.tools { gap: 1px; }
-.tools button { width: 30px; height: 30px; border-radius: 6px; color: #d5d9e6; font-size: 13px; font-weight: 700; }
-.tools button:hover, .mode button:hover { background: #ffffff16; }
-.mode .is-on:hover { background: #fff; }
-.tools svg { width: 16px; height: 16px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.settings { gap: 8px; flex-wrap: wrap; margin-left: auto; }
-.setting { gap: 6px; font-size: 11px; font-weight: 600; color: #aeb6c9; }
-select, .print { height: 30px; border: 1px solid #ffffff24; border-radius: 7px; background: #ffffff12; color: #f2f4fa; padding: 0 8px; font-size: 12px; color-scheme: dark; }
-select:hover, .print:hover { background: #ffffff1e; }
-.print { background: var(--accent); border-color: transparent; font-weight: 650; padding-inline: 12px; }
-.print:hover { background: #7d6ad8; }
-.grow { flex: 1; min-width: 8px; }
-.detected { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; background: #ffffff12; color: #d9dcf0; font-size: 11px; font-weight: 650; letter-spacing: .02em; white-space: nowrap; }
-.detected::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, #8fd18f); }
-.detected[data-format="retex"] { --dot: #c4b5fd; }
-.detected[data-forced] { --dot: #f3c7a0; }
-.ghost { height: 30px; border: 1px solid #ffffff24; border-radius: 7px; background: transparent; color: #f2f4fa; padding: 0 10px; font-size: 12px; font-weight: 600; }
-.ghost:hover { background: #ffffff16; }
-#editor.dropping { box-shadow: inset 0 0 0 2px #8fd18f; }
-.toast { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); background: #1c2230; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12.5px; box-shadow: 0 8px 24px #0005; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
-.toast.show { opacity: 1; }
-main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, var(--editor-w)) 6px minmax(280px, 1fr); }
+
+/* Toolbar */
+.topbar { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px; min-height: 48px; padding: 7px 14px; background: #fff; border-bottom: 1px solid var(--line); }
+.wordmark { margin: 0 6px 0 0; font: 400 21px/1 "Times New Roman", Times, Georgia, serif; letter-spacing: 0; color: #111; white-space: nowrap; }
+.wordmark .e { display: inline-block; vertical-align: -0.22em; margin: 0 -0.12em 0 -0.15em; }
+.group { display: flex; align-items: center; gap: 12px; }
+.field { display: flex; align-items: center; gap: 6px; color: var(--muted); white-space: nowrap; }
+.divider { width: 1px; height: 22px; background: var(--line); }
+.grow { flex: 1; }
+select, .btn { height: 28px; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: #1f2328; font-size: 13px; }
+select { padding: 0 6px; cursor: pointer; }
+select:hover, .btn:hover { border-color: #b8bcc4; }
+.btn { padding: 0 12px; cursor: pointer; font-weight: 500; }
+.btn:hover { background: #f3f4f6; }
+.btn.primary { background: #1f2328; border-color: #1f2328; color: #fff; }
+.btn.primary:hover { background: #393f46; border-color: #393f46; }
+.link { color: var(--muted); text-decoration: none; }
+.link:hover { color: #1f2328; text-decoration: underline; }
+
+/* Panes */
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, var(--editor-w)) 5px minmax(280px, 1fr); }
 .pane { min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
-#splitter { cursor: col-resize; background: var(--bar); touch-action: none; }
-#splitter:hover, #splitter:focus-visible { background: #3a4154; }
-.source-pane { background: var(--editor); color: #d7dce8; }
-#editor { position: relative; flex: 1; min-height: 0; --row: 22px; --pad: 18px; --gutter: 54px; }
-.scroll-cap { position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; background: #1b2030; z-index: 4; pointer-events: none; }
-#code, #highlight, #gutter { font: 13.5px/var(--row) var(--mono); letter-spacing: 0; tab-size: 2; white-space: pre; margin: 0; }
-#code, #highlight { position: absolute; inset: 0 0 0 var(--gutter); width: calc(100% - var(--gutter)); height: 100%; border: 0; padding: var(--pad) 22px 56px 10px; overflow: auto; }
-#gutter { position: absolute; inset: 0 auto 0 0; width: calc(var(--gutter) - 10px); padding: var(--pad) 8px 56px 0; text-align: right; color: #667089; overflow: hidden; pointer-events: none; user-select: none; }
-#highlight { color: #d5dbe8; pointer-events: none; }
+#splitter { cursor: col-resize; background: var(--line-soft); border-inline: 1px solid var(--line); touch-action: none; }
+#splitter:hover, #splitter:focus-visible { background: #cfd3d9; }
+
+/* Editor */
+.source-pane { background: var(--editor-bg); }
+#editor { position: relative; flex: 1; min-height: 0; --row: 21px; --pad: 16px; --gutter: 50px; }
+.scroll-cap { position: absolute; right: 0; bottom: 0; width: 16px; height: 16px; background: var(--editor-bg); z-index: 4; pointer-events: none; }
+#code, #highlight, #gutter { font: 13px/var(--row) var(--mono); letter-spacing: 0; tab-size: 2; white-space: pre; margin: 0; }
+#code, #highlight { position: absolute; inset: 0 0 0 var(--gutter); width: calc(100% - var(--gutter)); height: 100%; border: 0; padding: var(--pad) 20px 56px 12px; overflow: auto; }
+#gutter { position: absolute; inset: 0 auto 0 0; width: var(--gutter); padding: var(--pad) 10px 56px 0; text-align: right; color: #a0a6ae; background: #fafafb; border-right: 1px solid var(--line-soft); overflow: hidden; pointer-events: none; user-select: none; }
+#highlight { color: #1f2328; pointer-events: none; }
 #highlight::-webkit-scrollbar { visibility: hidden; }
-#code { resize: none; color: transparent; caret-color: #fff; background: transparent; outline: none; color-scheme: dark; -webkit-text-fill-color: transparent; }
-#code::selection { background: #8b78e055; }
-.syn { color: #c4b5fd; }
-.md-strong { color: #f3c7a0; }
-#editor.flash { box-shadow: inset 0 0 0 2px #c4b5fd88; }
+#code { resize: none; color: transparent; caret-color: #1f2328; background: transparent; outline: none; -webkit-text-fill-color: transparent; }
+#code::selection { background: #0b62d633; }
+.syn { color: #1a5fb4; }
+.md-strong { color: #8a3b12; }
+#editor.flash { box-shadow: inset 0 0 0 2px #0b62d655; }
+#editor.dropping { box-shadow: inset 0 0 0 2px var(--focus); background: #f3f8ff; }
+
+/* Preview */
 .preview-pane { background: var(--desk); }
-#preview-scroll { flex: 1; min-height: 0; overflow: auto; padding: 28px 20px 40px; scrollbar-gutter: stable; }
+#preview-scroll { flex: 1; min-height: 0; overflow: auto; padding: 24px 20px 40px; scrollbar-gutter: stable; }
 #sheet { position: relative; margin: 0 auto; }
-#preview { position: absolute; top: 0; left: 0; width: 8.5in; transform-origin: top left; padding: 0; background: var(--paper); color: #1c2230; border-radius: 1px; box-shadow: 0 1px 2px #1c223014, 0 12px 32px #1c223024; overflow-wrap: break-word; }
+#preview { position: absolute; top: 0; left: 0; width: 8.5in; transform-origin: top left; padding: 0; background: #fff; color: #1f2328; box-shadow: 0 0 0 1px #00000014, 0 2px 6px #00000014; overflow-wrap: break-word; }
 #preview :is(.retex-resume, .local-paper) { margin: 0; box-shadow: none; }
-#preview [data-rtx-pos] { cursor: pointer; border-radius: 2px; }
-#preview [data-rtx-pos]:hover, #preview .rtx-sync-active { background-color: #6d5bd01c; }
-.statusbar { height: 28px; justify-content: space-between; padding: 0 14px; font: 12px/1 var(--mono); color: #b7becd; flex: none; }
-#code::-webkit-scrollbar, #preview-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
-#code::-webkit-scrollbar-track, #code::-webkit-scrollbar-corner { background: #1b2030; }
-#code::-webkit-scrollbar-thumb { background: #4d5568; border-radius: 8px; }
-#preview-scroll { scrollbar-width: thin; scrollbar-color: #a3a9ba var(--desk); }
-#preview-scroll::-webkit-scrollbar-track, #preview-scroll::-webkit-scrollbar-corner { background: var(--desk); }
-#preview-scroll::-webkit-scrollbar-thumb { background: #b4b9c8; border-radius: 8px; }
+#preview [data-rtx-pos] { cursor: pointer; }
+#preview [data-rtx-pos]:hover, #preview .rtx-sync-active { background-color: #0b62d612; }
+
+/* Status bar */
+.statusbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 24px; padding: 0 14px; background: var(--chrome); border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; flex: none; }
+.toast { position: fixed; left: 50%; bottom: 40px; transform: translateX(-50%); background: #1f2328; color: #fff; padding: 7px 12px; border-radius: 4px; font-size: 12.5px; opacity: 0; transition: opacity .15s; pointer-events: none; z-index: 10; }
+.toast.show { opacity: 1; }
+
+/* Scrollbars */
+#code, #preview-scroll { scrollbar-width: thin; }
+#code { scrollbar-color: #c9cdd3 var(--editor-bg); }
+#preview-scroll { scrollbar-color: #b9bec6 var(--desk); }
+
 @media (max-width: 820px) {
   main { display: flex; flex-direction: column; }
   #splitter { display: none; }
-  .source-pane { height: 42dvh; flex: none; }
+  .source-pane { height: 42dvh; flex: none; border-bottom: 1px solid var(--line); }
   .preview-pane { flex: 1; min-height: 360px; }
-  .topbar { gap: 8px; padding: 8px; }
+  .topbar { gap: 8px 12px; padding: 8px 10px; }
+  .divider, .grow { display: none; }
 }
-@media (max-width: 460px) {
-  .brand small { display: none; }
-  .mode button { padding-inline: 8px; }
-  .tools { display: none; }
+@media (max-width: 520px) {
+  .field > span { display: none; }
+  .link { display: none; }
 }
 @media (forced-colors: active) {
   #highlight { visibility: hidden; }
@@ -110,33 +108,31 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280p
 <body>
 <div class="app">
   <header class="topbar">
-    <div class="brand">
-      <svg class="mark" viewBox="0 0 36 36" aria-hidden="true">
-        <defs><linearGradient id="mark-fill" x2="1" y2="1"><stop stop-color="#9b8ad4"/><stop offset="1" stop-color="#3d365c"/></linearGradient></defs>
-        <rect width="36" height="36" rx="8" fill="url(#mark-fill)"/>
-        <path d="m8 20 14-12-3 12-11 6z" fill="#fff"/><path d="m18 22 8-5-2 8-7 4z" fill="#d6c5ff"/>
-      </svg>
-      <h1>ReTeX <small>Playground</small></h1>
+    <h1 class="wordmark" aria-label="ReTeX">Re<span>T</span><span class="e">E</span>X</h1>
+    <div class="group">
+      <label class="field"><span>Input</span>
+        <select id="format" title="Auto reads the text and picks Markdown or ReTeX">
+          <option value="auto">Auto</option><option value="markdown">Markdown</option><option value="retex">ReTeX</option>
+        </select>
+      </label>
+      <label class="field"><span>Example</span>
+        <select id="example"><option value="">None</option><option value="ai">AI answer</option><option value="paper">Research paper</option><option value="resume">Résumé</option></select>
+      </label>
     </div>
-    <div class="mode" role="group" aria-label="Input language">
-      <button type="button" class="is-on" data-mode="auto" aria-pressed="true" title="Detect Markdown or ReTeX from what you type or paste">Auto</button>
-      <button type="button" data-mode="retex" aria-pressed="false" title="Always read the text as ReTeX">ReTeX</button>
-      <button type="button" data-mode="markdown" aria-pressed="false" title="Always read the text as Markdown">Markdown</button>
+    <span class="divider" aria-hidden="true"></span>
+    <div id="paper-controls" class="group" hidden>
+      <label class="field"><span>Style</span> <select id="style"></select></label>
+      <label class="field"><span>Columns</span> <select id="columns"><option value="">Default</option><option value="1">One</option><option value="2">Two</option></select></label>
     </div>
-    <span id="detected" class="detected" role="status" aria-live="polite">Markdown</span>
-    <span class="sep" aria-hidden="true"></span>
-    <div class="tools" role="toolbar" aria-label="Formatting">
-      <button type="button" data-insert="bold" title="Bold"><b>B</b></button>
-      <button type="button" data-insert="italic" title="Italic"><i>I</i></button>
-      <button type="button" data-insert="heading" title="Heading">H</button>
-      <button type="button" data-insert="list" title="List"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 4h.01M2.5 8h.01M2.5 12h.01M5.5 4h8M5.5 8h8M5.5 12h8"/></svg></button>
-      <button type="button" data-insert="code" title="Code">&lt;/&gt;</button>
+    <div id="theme-controls" class="group">
+      <label class="field"><span>Theme</span> <select id="theme"><option value="blank">Blank</option><option value="modern" selected>Modern</option><option value="classic">Classic</option><option value="compact">Compact</option></select></label>
     </div>
     <span class="grow"></span>
-    <select id="example" aria-label="Load an example" title="Load an example"><option value="">Your text</option><option value="ai">AI answer (Markdown)</option><option value="paper">Research paper (ReTeX)</option><option value="resume">Résumé (ReTeX)</option></select>
-    <div id="theme-controls" class="settings"><label class="setting">Theme <select id="theme"><option value="blank">Blank</option><option value="modern" selected>Modern</option><option value="classic">Classic</option><option value="compact">Compact</option></select></label></div>
-    <div id="paper-controls" class="settings" hidden><label class="setting">Style <select id="style"></select></label><label class="setting">Columns <select id="columns"><option value="">Auto</option><option>1</option><option>2</option></select></label><button id="to-retex" type="button" class="ghost" title="Replace this Markdown with the equivalent ReTeX, to fine-tune by hand">To ReTeX</button></div>
-    <button id="print" type="button" class="print" title="Open a print-ready page (save it as PDF from the print dialog)">Print / PDF</button>
+    <div class="group">
+      <a class="link" href="https://github.com/regmisatyam/ReTex" target="_blank" rel="noopener">GitHub</a>
+      <button id="to-retex" type="button" class="btn" title="Replace the Markdown with equivalent ReTeX you can edit by hand">Convert to ReTeX</button>
+      <button id="print" type="button" class="btn primary" title="Open a print-ready page. Choose Save as PDF in the print dialog.">Export PDF</button>
+    </div>
   </header>
   <main>
     <section class="pane source-pane" aria-label="Source">
@@ -149,7 +145,7 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280p
   </main>
   <footer class="statusbar">
     <span id="code-tag"></span>
-    <span id="status-mode">ReTeX</span>
+    <span id="status-mode"></span>
   </footer>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -306,8 +302,7 @@ const themeSel = document.getElementById("theme");
 const codeTag = document.getElementById("code-tag");
 const styleSel = document.getElementById("style");
 const columnsSel = document.getElementById("columns");
-const modeButtons = document.querySelectorAll("[data-mode]");
-const detectedEl = document.getElementById("detected");
+const formatSel = document.getElementById("format");
 const exampleSel = document.getElementById("example");
 const toRetexBtn = document.getElementById("to-retex");
 if (!lib.markdownToRetex) toRetexBtn.remove();
@@ -733,30 +728,32 @@ function updateMode() {
   const next = choice === "auto" ? detection.format : choice;
   const label = next === "markdown" ? "Markdown" : "ReTeX";
   const pct = Math.round(detection.confidence * 100);
-  detectedEl.textContent = choice === "auto" ? label + " · detected" : label + " · forced";
-  detectedEl.dataset.format = next;
-  detectedEl.toggleAttribute("data-forced", choice !== "auto");
-  detectedEl.title = choice === "auto"
-    ? "Read as " + label + " (" + pct + "% sure)" + (detection.reasons.length ? ": " + detection.reasons.slice(0, 3).join(", ") : "")
-    : "You chose " + label + ". Click Auto to detect it from the text.";
-  document.getElementById("status-mode").textContent =
-    label + (choice === "auto" ? " (auto-detected, " + pct + "%)" : " (forced)");
+  const auto = formatSel.options[0];
+  auto.textContent = choice === "auto" ? "Auto (" + label + ")" : "Auto";
+  formatSel.title = choice === "auto"
+    ? "Detected " + label + (detection.reasons.length ? ": " + detection.reasons.slice(0, 3).join(", ") : "")
+    : "Always read as " + label;
+  updateStatus();
   if (next === mode) return false;
   mode = next;
   const markdown = mode === "markdown";
   document.getElementById("paper-controls").hidden = !markdown;
   document.getElementById("theme-controls").hidden = markdown;
+  toRetexBtn?.toggleAttribute("hidden", !markdown);
+  updateStatus();
   paint();
   return true;
 }
 
+function updateStatus() {
+  const words = (codeEl.value.match(/[A-Za-z0-9\u00C0-\uFFFF]+(?:['’-][A-Za-z0-9\u00C0-\uFFFF]+)*/g) || []).length;
+  document.getElementById("status-mode").textContent =
+    (mode === "markdown" ? "Markdown" : "ReTeX") + "  ·  " + words.toLocaleString() + (words === 1 ? " word" : " words");
+}
+
 function setChoice(next) {
   choice = next;
-  for (const btn of modeButtons) {
-    const on = btn.dataset.mode === choice;
-    btn.classList.toggle("is-on", on);
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
-  }
+  formatSel.value = choice;
   render();
 }
 
@@ -784,6 +781,7 @@ function toast(message) {
 
 codeEl.addEventListener("input", () => {
   updateCaretTag();
+  updateStatus();
   exampleSel.value = "";
   // Switch highlighting at once when a paste changes the language.
   if (choice === "auto") updateMode();
@@ -806,9 +804,7 @@ document.addEventListener("selectionchange", () => {
   if (document.activeElement === codeEl) onCaret();
 });
 
-for (const btn of modeButtons) {
-  btn.addEventListener("click", () => setChoice(btn.dataset.mode));
-}
+formatSel.addEventListener("change", () => setChoice(formatSel.value));
 styleSel.addEventListener("change", render);
 columnsSel.addEventListener("change", render);
 
@@ -823,7 +819,8 @@ exampleSel.addEventListener("change", () => {
 toRetexBtn?.addEventListener("click", () => {
   const columns = Number(columnsSel.value);
   replaceText(lib.markdownToRetex(codeEl.value, { style: styleSel.value, ...(columns ? { columns } : {}) }));
-  toast(choice === "auto" ? "Converted to ReTeX. Ctrl/Cmd+Z undoes it." : "Converted. Switch to Auto or ReTeX to read it as ReTeX.");
+  if (choice === "markdown") setChoice("auto");
+  toast("Converted to ReTeX. Press " + (/Mac|iP/.test(navigator.platform) ? "⌘Z" : "Ctrl+Z") + " to undo.");
 });
 
 // Drop a .md, .retex, or .txt file anywhere on the editor to open it.
@@ -839,12 +836,11 @@ editorEl.addEventListener("drop", async (event) => {
   if (!file) return;
   event.preventDefault();
   if (file.size > 5 * 1024 * 1024 || !/^text\/|^$/.test(file.type) && !/\.(md|markdown|retex|tex|txt)$/i.test(file.name)) {
-    toast("Drop a text file: .md, .retex, or .txt.");
+    toast("Only text files (.md, .retex, .txt) can be opened.");
     return;
   }
   replaceText(await file.text());
   exampleSel.value = "";
-  toast("Opened " + file.name + " as " + (mode === "markdown" ? "Markdown" : "ReTeX") + ".");
 });
 
 document.getElementById("print").addEventListener("click", () => {
@@ -872,42 +868,6 @@ e.preventDefault();
   scheduleRender();
 });
 
-const INSERT = {
-  retex: {
-    bold: ["\\textbf{", "}"],
-    italic: ["\\emph{", "}"],
-    heading: ["\\section{", "}"],
-    list: ["\\begin{itemize}\n  \\item ", "\n\\end{itemize}"],
-    code: ["\\code{", "}"],
-  },
-  markdown: {
-    bold: ["**", "**"],
-    italic: ["*", "*"],
-    heading: ["## ", ""],
-    list: ["- ", ""],
-    code: ["`", "`"],
-  },
-};
-
-function insertMarkup(kind) {
-  const [before, after] = INSERT[mode][kind];
-  const start = codeEl.selectionStart;
-  const end = codeEl.selectionEnd;
-  const selected = codeEl.value.slice(start, end);
-  const placeholder = kind === "heading" ? "Heading" : kind === "list" ? "Item" : kind === "code" ? "code" : "text";
-  const inner = selected || placeholder;
-  codeEl.setRangeText(before + inner + after, start, end, "end");
-  const innerStart = start + before.length;
-  codeEl.setSelectionRange(innerStart, innerStart + inner.length);
-  codeEl.focus();
-  updateCaretTag();
-  paint();
-  scheduleRender();
-}
-
-for (const button of document.querySelectorAll("[data-insert]")) {
-  button.addEventListener("click", () => insertMarkup(button.dataset.insert));
-}
 
 // The sheet stays at the real page width (the same width the PDF uses) and is
 // scaled to the pane, so an inch of margin stays the same fraction of the page.
