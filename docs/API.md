@@ -41,6 +41,15 @@ function markdownToHtml(markdown: string, options?: PaperOptions): string;
 function markdownToRetex(markdown: string, options?: PaperOptions): string;
 function markdownToPdf(markdown: string, options?: PaperOptions & PdfOptions): Promise<Uint8Array>;
 
+// Is this text Markdown or ReTeX? TeX math and code inside Markdown are ignored,
+// and prose with no markup counts as Markdown. The CLI uses this for standard input.
+function detectFormat(source: string): {
+  format: "markdown" | "retex";
+  confidence: number;                 // 0.5 (a guess) to 1
+  scores: { markdown: number; retex: number };
+  reasons: string[];                  // e.g. "11 # heading(s)", strongest first
+};
+
 // The AST, for any renderer. `engine.fromMarkdown` also resolves its custom styles.
 function parseMarkdown(markdown: string, options?: MarkdownOptions): MarkdownResult;
 

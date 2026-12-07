@@ -40,7 +40,7 @@ for (const f of ["index.js", "index.js.map"]) {
 }
 
 // Sample content the playground fetches relative to the page.
-for (const f of ["ai-response.md", "sparse-attention.png"]) {
+for (const f of ["ai-response.md", "paper.retex", "sparse-attention.png"]) {
   await cp(join(root, "examples", f), join(out, f));
 }
 

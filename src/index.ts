@@ -35,6 +35,8 @@ export type {
 } from "./markdown/index.js";
 export { markdownToHtml, markdownToRetex, markdownToPdf } from "./convert.js";
 export type { PaperOptions } from "./convert.js";
+export { detectFormat } from "./detect.js";
+export type { FormatDetection, SourceFormat } from "./detect.js";
 
 /* -------------------------------- math ------------------------------- */
 export { texToMathML, estimateMathWidth } from "./math/index.js";

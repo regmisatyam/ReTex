@@ -58,6 +58,16 @@ describe("cli", () => {
     expect(out).toContain("\\title{From stdin}");
   });
 
+  it("detects ReTeX on standard input", async () => {
+    const { code, out } = await cli(
+      ["-", "-f", "retex", "-q"],
+      "\\documentclass{acm}\n\\title{Piped}\n\\section{A}\nx",
+    );
+    expect(code).toBe(0);
+    expect(out).toContain("\\documentclass{acm}");
+    expect(out).toContain("\\title{Piped}");
+  });
+
   it("compiles .retex input, whose own \\documentclass applies", async () => {
     const { code, out } = await cli([join(dir, "in.retex")]);
     expect(code).toBe(0);

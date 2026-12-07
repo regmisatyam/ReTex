@@ -49,6 +49,15 @@ select:hover, .print:hover { background: #ffffff1e; }
 .print { background: var(--accent); border-color: transparent; font-weight: 650; padding-inline: 12px; }
 .print:hover { background: #7d6ad8; }
 .grow { flex: 1; min-width: 8px; }
+.detected { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 999px; background: #ffffff12; color: #d9dcf0; font-size: 11px; font-weight: 650; letter-spacing: .02em; white-space: nowrap; }
+.detected::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--dot, #8fd18f); }
+.detected[data-format="retex"] { --dot: #c4b5fd; }
+.detected[data-forced] { --dot: #f3c7a0; }
+.ghost { height: 30px; border: 1px solid #ffffff24; border-radius: 7px; background: transparent; color: #f2f4fa; padding: 0 10px; font-size: 12px; font-weight: 600; }
+.ghost:hover { background: #ffffff16; }
+#editor.dropping { box-shadow: inset 0 0 0 2px #8fd18f; }
+.toast { position: fixed; left: 50%; bottom: 44px; transform: translateX(-50%); background: #1c2230; color: #fff; padding: 8px 14px; border-radius: 8px; font-size: 12.5px; box-shadow: 0 8px 24px #0005; opacity: 0; transition: opacity .2s; pointer-events: none; z-index: 10; }
+.toast.show { opacity: 1; }
 main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, var(--editor-w)) 6px minmax(280px, 1fr); }
 .pane { min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: hidden; }
 #splitter { cursor: col-resize; background: var(--bar); touch-action: none; }
@@ -110,9 +119,11 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280p
       <h1>ReTeX <small>Playground</small></h1>
     </div>
     <div class="mode" role="group" aria-label="Input language">
-      <button type="button" class="is-on" data-mode="retex" aria-pressed="true">ReTeX</button>
-      <button type="button" data-mode="markdown" aria-pressed="false">Markdown</button>
+      <button type="button" class="is-on" data-mode="auto" aria-pressed="true" title="Detect Markdown or ReTeX from what you type or paste">Auto</button>
+      <button type="button" data-mode="retex" aria-pressed="false" title="Always read the text as ReTeX">ReTeX</button>
+      <button type="button" data-mode="markdown" aria-pressed="false" title="Always read the text as Markdown">Markdown</button>
     </div>
+    <span id="detected" class="detected" role="status" aria-live="polite">Markdown</span>
     <span class="sep" aria-hidden="true"></span>
     <div class="tools" role="toolbar" aria-label="Formatting">
       <button type="button" data-insert="bold" title="Bold"><b>B</b></button>
@@ -122,8 +133,10 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280p
       <button type="button" data-insert="code" title="Code">&lt;/&gt;</button>
     </div>
     <span class="grow"></span>
+    <select id="example" aria-label="Load an example" title="Load an example"><option value="">Your text</option><option value="ai">AI answer (Markdown)</option><option value="paper">Research paper (ReTeX)</option><option value="resume">Résumé (ReTeX)</option></select>
     <div id="theme-controls" class="settings"><label class="setting">Theme <select id="theme"><option value="blank">Blank</option><option value="modern" selected>Modern</option><option value="classic">Classic</option><option value="compact">Compact</option></select></label></div>
-    <div id="paper-controls" class="settings" hidden><label class="setting">Style <select id="style"></select></label><label class="setting">Columns <select id="columns"><option value="">Auto</option><option>1</option><option>2</option></select></label><button id="print" type="button" class="print">Print view</button></div>
+    <div id="paper-controls" class="settings" hidden><label class="setting">Style <select id="style"></select></label><label class="setting">Columns <select id="columns"><option value="">Auto</option><option>1</option><option>2</option></select></label><button id="to-retex" type="button" class="ghost" title="Replace this Markdown with the equivalent ReTeX, to fine-tune by hand">To ReTeX</button></div>
+    <button id="print" type="button" class="print" title="Open a print-ready page (save it as PDF from the print dialog)">Print / PDF</button>
   </header>
   <main>
     <section class="pane source-pane" aria-label="Source">
@@ -139,6 +152,7 @@ main { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280p
     <span id="status-mode">ReTeX</span>
   </footer>
 </div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 <style id="resume-style"></style>
 <script type="module">
 // The standalone preview handles the example document and basic Markdown.
@@ -267,6 +281,13 @@ if (location.protocol !== "file:") {
   catch (error) { console.info("Using standalone preview.", error); }
 }
 const lib = projectLibrary || localPreviewLibrary();
+// Older bundles (and the standalone preview) have no detector: use a quick one.
+const detectFormat = lib.detectFormat ?? ((source) => {
+  const text = source.replace(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$|`[^`]*`/g, "");
+  const retex = (text.match(/^\s*\\[A-Za-z]+\*?\s*[[{]/gm) || []).length;
+  const md = (text.match(/^(#{1,6}\s|\s*[-*+]\s|\s*\d+\.\s|>)/gm) || []).length;
+  return { format: retex > md ? "retex" : "markdown", confidence: retex === md ? 0.5 : 1, reasons: [] };
+});
 const {
   ReTeXEngine,
   getTheme,
@@ -286,6 +307,10 @@ const codeTag = document.getElementById("code-tag");
 const styleSel = document.getElementById("style");
 const columnsSel = document.getElementById("columns");
 const modeButtons = document.querySelectorAll("[data-mode]");
+const detectedEl = document.getElementById("detected");
+const exampleSel = document.getElementById("example");
+const toRetexBtn = document.getElementById("to-retex");
+if (!lib.markdownToRetex) toRetexBtn.remove();
 
 for (const name of paperStyleNames()) styleSel.add(new Option(name === "ieee" ? "IEEE" : name[0].toUpperCase() + name.slice(1), name));
 styleSel.value = "ieee";
@@ -327,8 +352,18 @@ const MARKDOWN_SAMPLE = !projectLibrary ? examplePaper : await fetch("ai-respons
 
 let engine = new ReTeXEngine({ theme: getTheme(themeSel.value) });
 const paperEngine = new ReTeXEngine();
-const drafts = { retex: SAMPLE, markdown: MARKDOWN_SAMPLE };
-let mode = "retex";
+const EXAMPLES = {
+  ai: MARKDOWN_SAMPLE,
+  resume: SAMPLE,
+  paper: !projectLibrary ? SAMPLE : await fetch("paper.retex")
+    .then((r) => (r.ok ? r.text() : Promise.reject()))
+    .catch(() => SAMPLE),
+};
+// `choice` is what the user picked (auto, retex, markdown); `mode` is what the
+// text is read as right now, which follows the text when the choice is auto.
+let choice = "auto";
+let mode = "";
+let detection = null;
 
 function markdownAst() {
   const columns = Number(columnsSel.value);
@@ -602,6 +637,7 @@ function clearActive() {
 }
 
 function render() {
+  updateMode();
   try {
     renderDocument();
   } catch (error) {
@@ -692,30 +728,65 @@ function updateCaretTag() {
   codeTag.textContent = "Ln " + before.split("\n").length + ", Col " + (before.length - before.lastIndexOf("\n"));
 }
 
-function setMode(next) {
-  if (next === mode) return;
-  drafts[mode] = codeEl.value;
+function updateMode() {
+  detection = detectFormat(codeEl.value);
+  const next = choice === "auto" ? detection.format : choice;
+  const label = next === "markdown" ? "Markdown" : "ReTeX";
+  const pct = Math.round(detection.confidence * 100);
+  detectedEl.textContent = choice === "auto" ? label + " · detected" : label + " · forced";
+  detectedEl.dataset.format = next;
+  detectedEl.toggleAttribute("data-forced", choice !== "auto");
+  detectedEl.title = choice === "auto"
+    ? "Read as " + label + " (" + pct + "% sure)" + (detection.reasons.length ? ": " + detection.reasons.slice(0, 3).join(", ") : "")
+    : "You chose " + label + ". Click Auto to detect it from the text.";
+  document.getElementById("status-mode").textContent =
+    label + (choice === "auto" ? " (auto-detected, " + pct + "%)" : " (forced)");
+  if (next === mode) return false;
   mode = next;
-  codeEl.value = drafts[mode];
-  codeEl.setSelectionRange(0, 0);
-  codeEl.scrollTop = 0;
-  codeEl.scrollLeft = 0;
-  for (const btn of modeButtons) {
-    const on = btn.dataset.mode === mode;
-    btn.classList.toggle("is-on", on);
-    btn.setAttribute("aria-pressed", on ? "true" : "false");
-  }
   const markdown = mode === "markdown";
   document.getElementById("paper-controls").hidden = !markdown;
   document.getElementById("theme-controls").hidden = markdown;
-  document.getElementById("status-mode").textContent = markdown ? "Markdown" : "ReTeX";
   paint();
-  updateCaretTag();
+  return true;
+}
+
+function setChoice(next) {
+  choice = next;
+  for (const btn of modeButtons) {
+    const on = btn.dataset.mode === choice;
+    btn.classList.toggle("is-on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+  }
   render();
+}
+
+// Replace the whole text in a way the browser can undo (Ctrl/Cmd+Z).
+function replaceText(text) {
+  codeEl.focus();
+  codeEl.select();
+  if (!document.execCommand || !document.execCommand("insertText", false, text)) codeEl.value = text;
+  codeEl.setSelectionRange(0, 0);
+  codeEl.scrollTop = 0;
+  codeEl.scrollLeft = 0;
+  updateCaretTag();
+  paint();
+  render();
+}
+
+let toastTimer = 0;
+function toast(message) {
+  const el = document.getElementById("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
 }
 
 codeEl.addEventListener("input", () => {
   updateCaretTag();
+  exampleSel.value = "";
+  // Switch highlighting at once when a paste changes the language.
+  if (choice === "auto") updateMode();
   paint();
   scheduleRender();
 });
@@ -736,16 +807,50 @@ document.addEventListener("selectionchange", () => {
 });
 
 for (const btn of modeButtons) {
-  btn.addEventListener("click", () => setMode(btn.dataset.mode));
+  btn.addEventListener("click", () => setChoice(btn.dataset.mode));
 }
 styleSel.addEventListener("change", render);
 columnsSel.addEventListener("change", render);
 
+exampleSel.addEventListener("change", () => {
+  if (!exampleSel.value) return;
+  const pick = exampleSel.value;
+  replaceText(EXAMPLES[pick]);
+  exampleSel.value = pick;
+  if (choice !== "auto") setChoice("auto");
+});
+
+toRetexBtn?.addEventListener("click", () => {
+  const columns = Number(columnsSel.value);
+  replaceText(lib.markdownToRetex(codeEl.value, { style: styleSel.value, ...(columns ? { columns } : {}) }));
+  toast(choice === "auto" ? "Converted to ReTeX. Ctrl/Cmd+Z undoes it." : "Converted. Switch to Auto or ReTeX to read it as ReTeX.");
+});
+
+// Drop a .md, .retex, or .txt file anywhere on the editor to open it.
+editorEl.addEventListener("dragover", (event) => {
+  if (!event.dataTransfer?.types.includes("Files")) return;
+  event.preventDefault();
+  editorEl.classList.add("dropping");
+});
+editorEl.addEventListener("dragleave", () => editorEl.classList.remove("dropping"));
+editorEl.addEventListener("drop", async (event) => {
+  const file = event.dataTransfer?.files?.[0];
+  editorEl.classList.remove("dropping");
+  if (!file) return;
+  event.preventDefault();
+  if (file.size > 5 * 1024 * 1024 || !/^text\/|^$/.test(file.type) && !/\.(md|markdown|retex|tex|txt)$/i.test(file.name)) {
+    toast("Drop a text file: .md, .retex, or .txt.");
+    return;
+  }
+  replaceText(await file.text());
+  exampleSel.value = "";
+  toast("Opened " + file.name + " as " + (mode === "markdown" ? "Markdown" : "ReTeX") + ".");
+});
+
 document.getElementById("print").addEventListener("click", () => {
+  const doc = mode === "markdown" ? paperEngine.toHtmlDocument(markdownAst()) : engine.toHtmlDocument(codeEl.value);
   // A base URL lets the page, opened from a blob, still find relative images.
-  const html = paperEngine
-    .toHtmlDocument(markdownAst())
-    .replace("<head>", `<head><base href="${location.href}">`);
+  const html = doc.replace("<head>", `<head><base href="${location.href}">`);
   const url = URL.createObjectURL(new Blob([html], { type: "text/html" }));
   window.open(url, "_blank", "noopener");
   setTimeout(() => URL.revokeObjectURL(url), 60000);
@@ -856,7 +961,8 @@ splitter.addEventListener("keydown", (event) => {
   fitSheet();
 });
 
-codeEl.value = SAMPLE;
+codeEl.value = EXAMPLES.ai;
+exampleSel.value = "ai";
 codeEl.setSelectionRange(0, 0);
 updateCaretTag();
 paint();

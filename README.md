@@ -79,7 +79,7 @@ Models rarely state a document's structure, so it is inferred:
 - **Cleanup.** "Sure! Here's your paper:", "Let me know if…", `【4†source】`, and emoji in
   headings are removed, and every removal is reported. `--keep-chatter` turns this off.
 
-Try it live at [regmisatyam.github.io/ReTex](https://regmisatyam.github.io/ReTex/) (or locally with `npm run playground`), and see **[the full guide](docs/MARKDOWN.md)**.
+Try it live at [regmisatyam.github.io/ReTex](https://regmisatyam.github.io/ReTex/) (or locally with `npm run playground`): paste Markdown or ReTeX and it detects which one it is, and see **[the full guide](docs/MARKDOWN.md)**.
 
 ---
 

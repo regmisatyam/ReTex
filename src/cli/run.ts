@@ -6,6 +6,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { ReTeXEngine } from "../engine.js";
 import { printDocument } from "../editor/printer.js";
+import { detectFormat } from "../detect.js";
 import { renderJson } from "../renderers/index.js";
 import { paperStyleNames, paperStyleSummaries } from "../theme/index.js";
 import type { Diagnostic, DocumentNode } from "../types/index.js";
@@ -20,7 +21,8 @@ Usage:
   retex <input> [options]
   pbpaste | retex - --style ieee -o paper.pdf
 
-Input is a .md or .retex file, or - for standard input (read as Markdown).
+Input is a .md or .retex file, or - for standard input. Other files and standard
+input are read as Markdown or ReTeX, whichever the content looks like.
 
 Options:
   -o, --output <file>   Write here. The extension picks the format: .html, .pdf,
@@ -216,7 +218,10 @@ export async function runCli(argv: string[], io: CliIO = defaultIO): Promise<num
   }
 
   const name = input === "-" ? "<stdin>" : basename(input);
-  const isRetex = input !== "-" && extname(input).toLowerCase() === ".retex";
+  const ext = input === "-" ? "" : extname(input).toLowerCase();
+  const isRetex =
+    ext === ".retex" ||
+    (ext !== ".md" && ext !== ".markdown" && detectFormat(source).format === "retex");
   const engine = new ReTeXEngine();
   let ast: DocumentNode;
   let diagnostics: Diagnostic[];
